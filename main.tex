@@ -1,0 +1,351 @@
+% ============================================================================
+% Ibn Zohr University -- Polydisciplinary Faculty of Ouarzazate
+% Unified Master's Thesis LaTeX Template
+% ----------------------------------------------------------------------------
+% HOW TO USE THIS TEMPLATE
+%   1. Fill in the title page below (title, author, committee, year).
+%   2. Replace the front-matter text (dedication, acknowledgements, abstract).
+%   3. Write each chapter in chapters/ ; the files here explain WHAT goes in
+%      each chapter -- delete the guidance text as you write your own.
+%   4. Add your references to references.bib and cite with \citep{key}.
+%   5. Build:  pdflatex main  ->  bibtex main  ->  pdflatex main  x2
+%      (or simply:  latexmk -pdf main )
+%
+% Do NOT change the preamble unless you know why -- it is the part the
+% faculty wants kept identical across all theses.
+% ============================================================================
+
+\documentclass[12pt, oneside]{report}
+
+% ============================================
+% Packages
+% ============================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, linkcolor=black, citecolor=black, urlcolor=blue]{hyperref}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{rotating}    % sidewaystable (kept for compatibility)
+\usepackage{pdflscape}   % landscape page for wide tables
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{acronym}
+\usepackage[most]{tcolorbox}
+\usepackage[numbers]{natbib}
+\usepackage{enumitem}
+\usepackage{import}  % For importing chapter files
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{
+    arrows.meta,                    % {Stealth[length=3mm]} arrow tips
+    positioning,                    % "below=3.2cm of server" syntax
+    shapes.geometric,               % cylinder shape (data nodes)
+    fit,                            % fit={(client) (data) (model)}
+    backgrounds,                    % \begin{scope}[on background layer]
+    calc,                           % ($(server.north east)+(0.6,0)$) coords
+    decorations.pathreplacing       % brace decoration on the right
+}
+\usepackage{graphicx}               % \resizebox{\textwidth}{!}{...}
+\usepackage{algorithm}      % floating environment, caption, numbering
+\usepackage{algorithmic}    % pseudocode body — \STATE, \FOR, \REQUIRE, etc.
+
+% ============================================
+% Page Geometry
+% ============================================
+\geometry{a4paper, top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm}
+
+% ============================================
+% Header and Footer
+% ============================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- Custom commands: define your own shorthand macros here -----------------
+%     (example macros -- replace with whatever your thesis needs)
+\newcommand{\eg}{e.g.,\ }
+\newcommand{\ie}{i.e.,\ }
+
+% ============================================
+% Spacing
+% ============================================
+\onehalfspacing
+\setlength{\emergencystretch}{2em}
+
+% Keep deep headings numbered (chapter > section > subsection > subsubsection)
+% so every cross-reference resolves to a precise number.
+\setcounter{secnumdepth}{3}
+
+% ============================================
+% Chapter heading style
+% ============================================
+\makeatletter
+\def\@makechapterhead#1{%
+  \vspace*{50\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    \ifnum \c@secnumdepth >\m@ne
+      \if@mainmatter
+        \Huge\bfseries \@chapapp\space \thechapter
+        \par\nobreak
+        \vskip 20\p@
+      \fi
+    \fi
+    \interlinepenalty\@M
+    \Huge \bfseries #1\par\nobreak
+    \vskip 40\p@
+  }}
+\makeatother
+
+% ============================================
+% Optional: reusable palette for architecture / data-flow diagrams.
+% Use these TikZ styles (or delete this block if you draw no diagrams).
+% ============================================
+\definecolor{boxAfill}{RGB}{255, 220, 220}
+\definecolor{boxAborder}{RGB}{170, 50, 50}
+\definecolor{boxBfill}{RGB}{220, 245, 220}
+\definecolor{boxBborder}{RGB}{50, 130, 50}
+\definecolor{boxCfill}{RGB}{255, 245, 200}
+\definecolor{boxCborder}{RGB}{170, 130, 50}
+\definecolor{boxDfill}{RGB}{220, 230, 250}
+\definecolor{boxDborder}{RGB}{30, 70, 150}
+
+\tikzset{
+  tpl/boxA/.style    = {draw=boxAborder, fill=boxAfill, rounded corners,
+                         minimum width=3.7cm, minimum height=0.85cm,
+                         font=\small, align=center, inner sep=3pt, line width=0.7pt},
+  tpl/boxB/.style    = {draw=boxBborder, fill=boxBfill, rounded corners,
+                         minimum width=3.7cm, minimum height=0.85cm,
+                         font=\small, align=center, inner sep=3pt, line width=0.7pt},
+  tpl/boxC/.style    = {draw=boxCborder, fill=boxCfill, rounded corners,
+                         minimum width=3.7cm, minimum height=0.85cm,
+                         font=\small, align=center, inner sep=3pt, line width=0.7pt},
+  tpl/server/.style  = {draw=boxDborder, fill=boxDfill, rounded corners,
+                         minimum width=4.8cm, minimum height=1.1cm,
+                         font=\small\bfseries, align=center, line width=0.8pt},
+  tpl/flow/.style    = {-{Stealth[length=2.5mm]}, thick, draw=black!75},
+  tpl/strong/.style  = {-{Stealth[length=3mm]}, very thick, draw=boxDborder},
+  tpl/dashed/.style  = {-{Stealth[length=3mm]}, very thick, draw=red!55!black, dashed},
+  tpl/margin/.style  = {font=\footnotesize\itshape, text=gray!35!black,
+                         anchor=west, inner sep=2pt},
+  tpl/boundary/.style= {draw=red!55!black, dashed, thick,
+                         rounded corners, inner sep=14pt, line width=0.7pt},
+  tpl/bdrylabel/.style={font=\footnotesize\itshape, text=red!55!black,
+                         fill=white, inner sep=2pt}
+}
+
+% ============================================
+% Document Start
+% ============================================
+\begin{document}
+
+% --- Title Page (Ibn Zohr style) -------------------------------------------
+%     Vertical rhythm is built on a single base unit (\titleskip); large
+%     structural gaps are multiples of it, so the page reads as composed
+%     rather than accreted. One \vfill above the footer balances slack.
+%     >>> EDIT ONLY the bracketed placeholders below. <<<
+\newlength{\titleskip}\setlength{\titleskip}{1.15cm}
+\begin{titlepage}
+    \centering
+    \setlength{\parindent}{0pt}
+
+    % --- University logo (centred) -----------------------------------------
+    \includegraphics[height=3.6cm]{figures/fpo-logo.png}
+
+    \vspace{0.6\titleskip}
+
+    % --- Institutional identifier ------------------------------------------
+    {\large Ibn Zohr University}\\[3pt]
+    {\normalsize Polydisciplinary Faculty of Ouarzazate}
+
+    \vfill
+
+    % --- Document type and field -------------------------------------------
+    {\Large\scshape Master's Thesis}\\[7pt]
+    {\small \textit{[ Field / Specialisation, e.g. Computer Science --- AI ]}}
+
+    \vspace{1.25\titleskip}
+
+    % --- Title: the visual centrepiece. Keep the two rules; put your title
+    %     on one or two centred lines (adjust the \vskip if one line only).
+    \vbox{%
+      \hrule height 0.4pt
+      \vskip 0.34cm
+      \hbox to \textwidth{\hss\fontsize{19}{23}\selectfont\bfseries Your Thesis Title Goes Here\hss}
+      \vskip 11pt
+      \hbox to \textwidth{\hss\fontsize{19}{23}\selectfont\bfseries On a Second Line If It Is Long\hss}
+      \vskip 0.34cm
+      \hrule height 0.4pt
+    }
+
+    \vspace{1.25\titleskip}
+
+    % --- Author ------------------------------------------------------------
+    {\small Presented and publicly defended by}\\[9pt]
+    {\Large\bfseries FirstName LASTNAME}
+
+    \vspace{1.4\titleskip}
+
+    % --- Examination committee ---------------------------------------------
+    {\small Defended on \textbf{[ Day Month, Year ]} before the examination committee:}
+
+    \vspace{0.7cm}
+
+    {\footnotesize
+    \begin{tabular}{@{}l@{\hspace{1.6em}}l@{\hspace{1.6em}}l@{}}
+    Pr.~President NAME      & FPO, Ibn Zohr University, Ouarzazate & \textit{President}     \\[3pt]
+    Pr.~Supervisor NAME     & FPO, Ibn Zohr University, Ouarzazate & \textit{Supervisor}    \\[3pt]
+    Pr.~Co-supervisor NAME  & FPO, Ibn Zohr University, Ouarzazate & \textit{Co-supervisor} \\[3pt]
+    Pr.~Examiner ONE        & FPO, Ibn Zohr University, Ouarzazate & \textit{Examiner}      \\[3pt]
+    Pr.~Examiner TWO        & FPO, Ibn Zohr University, Ouarzazate & \textit{Examiner}      \\
+    \end{tabular}}
+
+    \vfill
+
+    % --- Footer ------------------------------------------------------------
+    \rule{0.38\textwidth}{0.3pt}\\[7pt]
+    {\small Polydisciplinary Faculty of Ouarzazate \quad\textbullet\quad Academic Year [ 20XX--20XX ]}
+
+\end{titlepage}
+
+% ============================================
+% Front Matter
+% ============================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% --- Dedication (no heading, centred, mid-page) -----------------------------
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}
+{\itshape
+\begin{minipage}{0.82\textwidth}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+% A dedication is short, personal and optional. One short paragraph,
+% italicised, centred. Replace the lines below with your own.
+To those who supported me throughout this journey, this work is
+dedicated with gratitude.
+\end{minipage}
+\par}
+\end{center}
+\vspace*{\fill}\vspace*{\fill}
+\newpage
+
+% --- Acknowledgements -------------------------------------------------------
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+
+% Thank, in order of contribution: your supervisor and co-supervisor; the
+% committee members; the faculty/lab and any funding or computing resources;
+% finally family and friends. Keep it sincere, specific and brief
+% (half a page to one page).
+
+I would like to express my sincere gratitude to my supervisor,
+\textit{[Supervisor name]}, for the guidance and continuous
+encouragement throughout this work. I also thank my co-supervisor,
+\textit{[Co-supervisor name]}, for the careful reading and
+constructive feedback.
+
+My thanks go to the President and the examiners for the time and
+attention they devote to evaluating this work, and to the academic
+and administrative staff of the Polydisciplinary Faculty of
+Ouarzazate for the institutional framework behind it.
+
+Finally, I thank my family and friends for their constant support.
+
+\newpage
+
+% --- Abstract ---------------------------------------------------------------
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+% A good abstract (150--300 words) answers five questions, one or two
+% sentences each:  (1) context/problem,  (2) gap or research question,
+% (3) what you did (method),  (4) main quantitative result,
+% (5) what it means / contribution.  No citations, no acronyms undefined,
+% no references to figures or sections.  Write it LAST.
+
+\textit{Context.} State the problem and why it matters in one or two
+sentences. \textit{Gap.} What is missing in current work, or the
+question you address. \textit{Approach.} What you proposed and how you
+evaluated it. \textit{Results.} The single most important quantitative
+finding. \textit{Conclusion.} What this contributes and one line on
+its limits or scope.
+
+\vspace{4pt}
+\noindent\textbf{Keywords:} keyword one, keyword two, keyword three,
+keyword four.
+\newpage
+
+% --- List of Acronyms -------------------------------------------------------
+\chapter*{List of Acronyms}
+\addcontentsline{toc}{chapter}{List of Acronyms}
+\input{frontmatter/acronyms}
+\newpage
+
+% --- Table of Contents ---
+\tableofcontents
+\newpage
+
+% --- List of Figures ---
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\newpage
+
+% --- List of Tables ---
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\newpage
+
+% ============================================
+% Main Matter
+% ============================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% Introduction: unnumbered, front-matter style (appears in the TOC like
+% the Abstract, with no chapter number).
+\import{chapters/}{00-introduction}
+
+% Numbered chapters:
+%   1  Background and Related Work
+%   2  Methodology / Proposed Approach
+%   3  Experiments and Results
+%   4  Discussion and Conclusion
+\import{chapters/}{01-background-related}
+\import{chapters/}{02-methodology}
+\import{chapters/}{03-experiments-results}
+\import{chapters/}{04-discussion-conclusion}
+
+% ============================================
+% Appendices
+% ============================================
+\appendix
+\import{appendices/}{appendixA}
+
+% ============================================
+% Bibliography
+% ============================================
+\bibliographystyle{abbrv}
+\setlength{\bibsep}{2pt plus 0.3ex}
+\bibliography{references}
+
+% ============================================
+% Document End
+% ============================================
+\end{document}
